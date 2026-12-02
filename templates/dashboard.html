@@ -1,0 +1,17 @@
+{% extends 'base.html' %}{% from 'base.html' import cm %}{% block body %}
+<div class="grid"><div class="card"><h3>Upload a chest X-ray</h3>
+<form method="post" enctype="multipart/form-data"><input type="file" name="image" accept="image/*" required>
+<select name="actual"><option value="">Actual label (optional, for your confusion matrix)</option>{% for c in classes %}<option>{{ c }}</option>{% endfor %}</select>
+<button>Predict</button></form></div>
+{% if res %}<div class="card"><h3>Result</h3><img src="{{ url_for('files',f=res.file) }}" style="max-height:150px;border-radius:12px">
+<p><span class="badge">{{ res.label }}</span> &nbsp;{{ '%.1f'|format(res.conf*100) }}% confidence</p>
+{% for k,v in res.probs.items() %}<div class="bar"><i style="width:{{ v*100 }}%">{{ k }} {{ '%.1f'|format(v*100) }}%</i></div>{% endfor %}</div>{% endif %}</div>
+{% if m.accuracy is defined %}<div class="grid">{% for k in ['accuracy','precision','recall','f1'] %}<div class="stat"><b>{{ '%.1f'|format(m[k]*100) }}%</b>Model {{ k }}</div>{% endfor %}</div><br>{% endif %}
+<div class="grid"><div class="card"><h3>Your predictions by class</h3><canvas id="d"></canvas></div>
+<div class="card"><h3>Your confusion matrix</h3>{{ cm(classes,ucm) }}</div></div>
+<div class="card"><h3>Model confusion matrix (test data)</h3>{{ cm(m.classes,m.confusion) }}</div>
+<div class="card"><h3>Your history</h3><table><tr><th>Image</th><th>Prediction</th><th>Confidence</th><th>Actual</th><th>Date</th></tr>
+{% for r in rows %}<tr><td><img class="th" src="{{ url_for('files',f=r.file) }}"></td><td>{{ r.label }}</td><td>{{ '%.1f'|format(r.conf*100) }}%</td><td>{{ r.actual or '-' }}</td><td>{{ r.ts }}</td></tr>
+{% else %}<tr><td colspan="5">Nothing yet. Upload an X-ray above.</td></tr>{% endfor %}</table></div>
+<script>const D={{ dist|tojson }};new Chart(d,{type:'doughnut',data:{labels:Object.keys(D),datasets:[{data:Object.values(D),backgroundColor:['#7c809b','#a1cdf4','#a9afd1','#ada9b7','#b5b1b2']}]}});</script>
+{% endblock %}

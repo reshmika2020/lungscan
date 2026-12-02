@@ -1,0 +1,21 @@
+{% extends 'base.html' %}{% from 'base.html' import cm %}{% block body %}
+<div class="grid"><div class="stat"><b>{{ users }}</b>Users</div><div class="stat"><b>{{ dist.values()|sum }}</b>Predictions</div>
+{% for k in ['accuracy','precision','recall','f1'] %}{% if m[k] is defined %}<div class="stat"><b>{{ '%.1f'|format(m[k]*100) }}%</b>{{ k|capitalize }}</div>{% endif %}{% endfor %}</div><br>
+<div class="grid"><div class="card"><h3>Training history</h3>{% if m.history %}<canvas id="h"></canvas>{% else %}<small>Train or upload a model first.</small>{% endif %}</div>
+<div class="card"><h3>Confusion matrix</h3>{{ cm(m.classes,m.confusion) }}</div></div>
+<div class="card"><h3>Predictions by class (all users)</h3><canvas id="p" height="90"></canvas></div>
+<div class="grid"><form class="card" method="post" action="{{ url_for('admin_action',kind='train') }}"><h3>Train model</h3>
+<input name="folder" placeholder="Dataset folder, e.g. C:\data\train" required><input name="epochs" type="number" value="5" min="1"><button>Start training</button></form>
+<form class="card" method="post" action="{{ url_for('admin_action',kind='test') }}"><h3>Test model</h3>
+<input name="folder" placeholder="Test folder, e.g. C:\data\test" required><button>Run testing</button></form>
+<form class="card" method="post" enctype="multipart/form-data" action="{{ url_for('admin_action',kind='upload') }}"><h3>Upload Colab files</h3>
+<small>lung_model.keras</small><input type="file" name="model"><small>class_names.json</small><input type="file" name="classes"><small>metrics.json</small><input type="file" name="metrics"><button>Upload</button></form></div>
+<div class="card"><b>Status:</b> <span id="s">{{ st.msg }}</span></div>
+<div class="card"><h3>Recent predictions</h3><table><tr><th>Image</th><th>User</th><th>Prediction</th><th>Confidence</th></tr>
+{% for r in recent %}<tr><td><img class="th" src="{{ url_for('files',f=r.file) }}"></td><td>{{ r.name }}</td><td>{{ r.label }}</td><td>{{ '%.1f'|format(r.conf*100) }}%</td></tr>{% endfor %}</table></div>
+<script>
+const P={{ dist|tojson }};new Chart(p,{type:'bar',data:{labels:Object.keys(P),datasets:[{label:'Predictions',data:Object.values(P),backgroundColor:'#7c809b'}]}});
+{% if m.history %}const H={{ m.history|tojson }};const ds=(k,l,c)=>H[k]?{label:l,data:H[k],borderColor:c,tension:.3}:null;
+new Chart(h,{type:'line',data:{labels:H.accuracy.map((_,i)=>i+1),datasets:[ds('accuracy','Train acc','#7c809b'),ds('val_accuracy','Val acc','#3f4466'),ds('loss','Train loss','#a1cdf4'),ds('val_loss','Val loss','#4a7fb0')].filter(Boolean)}});{% endif %}
+setInterval(()=>fetch('{{ url_for("status") }}').then(r=>r.json()).then(j=>s.textContent=j.msg),3000);
+</script>{% endblock %}

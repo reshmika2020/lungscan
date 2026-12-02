@@ -1,0 +1,7 @@
+{% extends 'base.html' %}{% block body %}
+<form class="card auth" method="post"><h2>{{ 'Create account' if mode=='register' else 'Log in' }}</h2>
+{% if mode=='register' %}<input name="name" placeholder="Full name" required>{% endif %}
+<input name="email" type="email" placeholder="Email" required><input name="password" type="password" placeholder="Password" required>
+<button>{{ 'Register' if mode=='register' else 'Log in' }}</button>
+<p><small>{% if mode=='login' %}New here? <a href="{{ url_for('register') }}">Register</a>{% else %}Have an account? <a href="{{ url_for('login') }}">Log in</a>{% endif %}</small></p></form>
+{% endblock %}

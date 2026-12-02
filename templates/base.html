@@ -1,0 +1,14 @@
+{%- macro cm(classes,M) -%}
+{% if M %}<table class="cm"><tr><th>Actual \ Predicted</th>{% for c in classes %}<th>{{ c }}</th>{% endfor %}</tr>
+{% set mx = (M|map('max')|max) or 1 %}
+{% for row in M %}{% set i = loop.index0 %}<tr><th>{{ classes[i] }}</th>{% for v in row %}<td style="background:rgba(124,128,155,{{ (v/mx)|round(2) }})">{{ v }}</td>{% endfor %}</tr>{% endfor %}</table>
+{% else %}<small>No data yet.</small>{% endif %}
+{%- endmacro -%}
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LungScan AI</title><link rel="stylesheet" href="{{ url_for('static',filename='style.css') }}">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script></head><body>
+<nav><b>LungScan AI</b><span>
+{% if session.uid %}<a href="{{ url_for('admin' if session.role=='admin' else 'dashboard') }}">Dashboard</a><a href="{{ url_for('logout') }}">Log out ({{ session.name }})</a>
+{% else %}<a href="{{ url_for('login') }}">Log in</a><a href="{{ url_for('register') }}">Register</a>{% endif %}</span></nav>
+<main>{% for m in get_flashed_messages() %}<div class="flash">{{ m }}</div>{% endfor %}{% block body %}{% endblock %}
+<p style="text-align:center"><small>Educational screening tool. Not a medical diagnosis.</small></p></main></body></html>

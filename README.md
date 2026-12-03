@@ -4,3 +4,6 @@
 3. Log in as admin: `admin@lung.com` / `admin123` (change it). Admin page > Upload Colab files (unzip first).
    You can also train/test locally from the admin page using a folder with one sub-folder per class.
 4. Users register, log in, upload X-rays, and see predictions, history, graphs and confusion matrix.
+
+
+<img width="178" height="148" alt="lungs project image 1" src="https://github.com/user-attachments/assets/b5e645b8-8504-4073-9baf-dfcf41b76907" />

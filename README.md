@@ -6,4 +6,3 @@
 4. Users register, log in, upload X-rays, and see predictions, history, graphs and confusion matrix.
 
 
-<img width="178" height="148" alt="lungs project image 1" src="https://github.com/user-attachments/assets/b5e645b8-8504-4073-9baf-dfcf41b76907" />
